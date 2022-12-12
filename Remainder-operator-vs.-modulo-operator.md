@@ -1,4 +1,4 @@
-The _diff_ function makes extensive use of the modulo operator. Unfortunately, the »%« in JavaScript is not a true modulo operator, but simply returns the remainder of a division.
+The _diffScript_ function makes extensive use of the modulo operator. Unfortunately, the »%« in JavaScript is not a true modulo operator, but simply returns the remainder of a division.
 
 * JavaScript‘s % operator is a **remainder** operator.
 * Python’s % operator is a **modulo** operator.
