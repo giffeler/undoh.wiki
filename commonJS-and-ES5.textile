@@ -1,0 +1,233 @@
+By popular request here is an undoh 1.1.3 version for ES5 with CommonJS module resolution.
+
+Overall, the new capabilities of JavaScript ES6 and newer versions of the language can help developers write more efficient, maintainable, and readable code.
+
+<pre><code>"use strict";
+var __classPrivateFieldGet = (this && this.__classPrivateFieldGet) || function (receiver, state, kind, f) {
+    if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a getter");
+    if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
+    return kind === "m" ? f : kind === "a" ? f.call(receiver) : f ? f.value : state.get(receiver);
+};
+var __classPrivateFieldSet = (this && this.__classPrivateFieldSet) || function (receiver, state, value, kind, f) {
+    if (kind === "m") throw new TypeError("Private method is not writable");
+    if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a setter");
+    if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
+    return (kind === "a" ? f.call(receiver, value) : f ? f.value = value : state.set(receiver, value)), value;
+};
+var _Undo_instances, _a, _Undo_type, _Undo_max, _Undo_keysort, _Undo_present, _Undo_past, _Undo_future, _Undo_prepare, _Undo_recover, _Undo_hasChanged, _Undo_getType, _Undo_modulo;
+Object.defineProperty(exports, "__esModule", { value: true });
+class Undo {
+    constructor(data, max = 100, objKeySort = false, replacer = null) {
+        _Undo_instances.add(this);
+        _Undo_type.set(this, void 0);
+        _Undo_max.set(this, void 0);
+        _Undo_keysort.set(this, void 0);
+        _Undo_present.set(this, void 0);
+        _Undo_past.set(this, void 0);
+        _Undo_future.set(this, void 0);
+        __classPrivateFieldSet(this, _Undo_type, __classPrivateFieldGet(Undo, _a, "m", _Undo_getType).call(Undo, data), "f");
+        __classPrivateFieldSet(this, _Undo_max, max, "f");
+        __classPrivateFieldSet(this, _Undo_keysort, objKeySort && __classPrivateFieldGet(this, _Undo_type, "f") === "O", "f");
+        __classPrivateFieldSet(this, _Undo_present, __classPrivateFieldGet(this, _Undo_instances, "m", _Undo_prepare).call(this, data, replacer), "f");
+        __classPrivateFieldSet(this, _Undo_past, [], "f");
+        __classPrivateFieldSet(this, _Undo_future, [], "f");
+    }
+    get countPast() {
+        return __classPrivateFieldGet(this, _Undo_past, "f").length;
+    }
+    get countFuture() {
+        return __classPrivateFieldGet(this, _Undo_future, "f").length;
+    }
+    get canUndo() {
+        return __classPrivateFieldGet(this, _Undo_past, "f").length > 0;
+    }
+    get canRedo() {
+        return __classPrivateFieldGet(this, _Undo_future, "f").length > 0;
+    }
+    retain(data, replacer) {
+        if (__classPrivateFieldGet(this, _Undo_type, "f") === __classPrivateFieldGet(Undo, _a, "m", _Undo_getType).call(Undo, data)) {
+            const md = __classPrivateFieldGet(this, _Undo_instances, "m", _Undo_prepare).call(this, data, replacer);
+            if (__classPrivateFieldGet(this, _Undo_instances, "m", _Undo_hasChanged).call(this, md)) {
+                __classPrivateFieldGet(this, _Undo_past, "f").length === __classPrivateFieldGet(this, _Undo_max, "f") && __classPrivateFieldGet(this, _Undo_past, "f").shift();
+                __classPrivateFieldGet(this, _Undo_past, "f").push(Undo.diffScript(md, __classPrivateFieldGet(this, _Undo_present, "f")));
+                __classPrivateFieldSet(this, _Undo_present, md, "f");
+                __classPrivateFieldSet(this, _Undo_future, [], "f");
+                return true;
+            }
+        }
+        return false;
+    }
+    undo(reviver) {
+        if (__classPrivateFieldGet(this, _Undo_past, "f").length > 0) {
+            const e = Undo.applyEdit(__classPrivateFieldGet(this, _Undo_past, "f").pop(), __classPrivateFieldGet(this, _Undo_present, "f"));
+            __classPrivateFieldGet(this, _Undo_future, "f").unshift(Undo.diffScript(e, __classPrivateFieldGet(this, _Undo_present, "f")));
+            __classPrivateFieldSet(this, _Undo_present, e, "f");
+        }
+        return __classPrivateFieldGet(this, _Undo_instances, "m", _Undo_recover).call(this, __classPrivateFieldGet(this, _Undo_present, "f"), reviver);
+    }
+    redo(reviver) {
+        if (__classPrivateFieldGet(this, _Undo_future, "f").length > 0) {
+            const e = Undo.applyEdit(__classPrivateFieldGet(this, _Undo_future, "f").shift(), __classPrivateFieldGet(this, _Undo_present, "f"));
+            __classPrivateFieldGet(this, _Undo_past, "f").push(Undo.diffScript(e, __classPrivateFieldGet(this, _Undo_present, "f")));
+            __classPrivateFieldSet(this, _Undo_present, e, "f");
+        }
+        return __classPrivateFieldGet(this, _Undo_instances, "m", _Undo_recover).call(this, __classPrivateFieldGet(this, _Undo_present, "f"), reviver);
+    }
+    static diffScript(older, newer) {
+        let result = [];
+        worker(older, newer);
+        return result;
+        function worker(e, f, i = 0, j = 0) {
+            const [N, M, L, Z] = [
+                e.length,
+                f.length,
+                e.length + f.length,
+                2 * Math.min(e.length, f.length) + 2,
+            ];
+            if (N > 0 && M > 0) {
+                let [w, g, p] = [
+                    N - M,
+                    Array(Z).fill(0),
+                    Array(Z).fill(0),
+                ];
+                for (const h of Undo.range(Math.floor(L / 2) + (L % 2 ^ 1) + 1)) {
+                    for (const r of [0, 1]) {
+                        let [c, d, o, m] = r === 0 ? [g, p, 1, 1] : [p, g, 0, -1];
+                        for (const k of Undo.range(-(h - 2 * Math.max(0, h - M)), h - 2 * Math.max(0, h - N) + 1, 2)) {
+                            let a = k === -h ||
+                                (k !== h &&
+                                    c[__classPrivateFieldGet(Undo, _a, "m", _Undo_modulo).call(Undo, k - 1, Z)] < c[__classPrivateFieldGet(Undo, _a, "m", _Undo_modulo).call(Undo, k + 1, Z)])
+                                ? c[__classPrivateFieldGet(Undo, _a, "m", _Undo_modulo).call(Undo, k + 1, Z)]
+                                : c[__classPrivateFieldGet(Undo, _a, "m", _Undo_modulo).call(Undo, k - 1, Z)] + 1, b = a - k;
+                            const [s, t] = [a, b];
+                            while (a < N &&
+                                b < M &&
+                                e[(1 - o) * N + m * a + (o - 1)] ===
+                                    f[(1 - o) * M + m * b + (o - 1)]) {
+                                [a, b] = [a + 1, b + 1];
+                            }
+                            const z = -(k - w);
+                            c[__classPrivateFieldGet(Undo, _a, "m", _Undo_modulo).call(Undo, k, Z)] = a;
+                            if (L % 2 === o &&
+                                z >= -(h - o) &&
+                                z <= h - o &&
+                                c[__classPrivateFieldGet(Undo, _a, "m", _Undo_modulo).call(Undo, k, Z)] + d[__classPrivateFieldGet(Undo, _a, "m", _Undo_modulo).call(Undo, z, Z)] >= N) {
+                                const [D, x, y, u, v] = o === 1
+                                    ? [2 * h - 1, s, t, a, b]
+                                    : [2 * h, N - a, M - b, N - s, M - t];
+                                if (D > 1 || (x !== u && y !== v)) {
+                                    worker(e.slice(0, x), f.slice(0, y), i, j);
+                                    worker(e.slice(u, N), f.slice(v, M), i + u, j + v);
+                                }
+                                else if (M > N) {
+                                    worker("", f.slice(N, M), i + N, j + N);
+                                }
+                                else if (M < N) {
+                                    worker(e.slice(M, N), "", i + M, j + M);
+                                }
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+            else if (N > 0) {
+                for (const n of Undo.range(0, N)) {
+                    result.push({ pos: i + n });
+                }
+            }
+            else {
+                for (const n of Undo.range(0, M)) {
+                    result.push({ pos: i, val: newer[j + n] });
+                }
+            }
+        }
+    }
+    static applyEdit(script, older) {
+        let i = 0, res = [];
+        for (const e of script) {
+            while (e.pos > i) {
+                res.push(older[i++]);
+            }
+            if (e.pos === i) {
+                if ("val" in e) {
+                    res.push(e.val);
+                }
+                else {
+                    i++;
+                }
+            }
+        }
+        while (i < older.length) {
+            res.push(older[i++]);
+        }
+        return typeof older === "string" ? res.join("") : res;
+    }
+    static jsonSort(data, replacer, spacer = 1) {
+        if (typeof data === "object") {
+            const type = __classPrivateFieldGet(Undo, _a, "m", _Undo_getType).call(Undo, data), ao = traverseMap(traverseObject(data), type);
+            return JSON.stringify(JSON.parse(type === "A" ? `[${ao}]` : `{${ao}}`), replacer, spacer);
+        }
+        else {
+            return data;
+        }
+        function traverseObject(object) {
+            let map = new Map();
+            for (const [key, value] of Object.entries(object).sort()) {
+                const type = __classPrivateFieldGet(Undo, _a, "m", _Undo_getType).call(Undo, value);
+                map.set(key + type, typeof value === "object"
+                    ? traverseObject(type === "A" ? value.sort() : value)
+                    : value);
+            }
+            return map;
+        }
+        function traverseMap(map, type) {
+            let i = 0, json = "";
+            for (const [key, value] of map.entries()) {
+                const k = key.slice(0, -1), t = key.slice(-1);
+                type !== "A" && (json += `"${k}":`);
+                if (typeof value === "object") {
+                    json +=
+                        t === "A"
+                            ? `[${traverseMap(value, t)}]`
+                            : `{${traverseMap(value, t)}}`;
+                }
+                else {
+                    json +=
+                        typeof value === "string"
+                            ? `"${value.replace(/["\n\r\t\b\f\\]/g, "\\$&")}"`
+                            : value;
+                }
+                ++i < map.size && (json += ",");
+            }
+            return json;
+        }
+    }
+    static range(start, end = null, step = 1) {
+        [start, end] = end === null ? [0, start - 1] : [start, end - 1];
+        return Array.from({ length: Math.floor((end - start) / step) + 1 }, (_, i) => start + i * step);
+    }
+}
+exports.default = Undo;
+_a = Undo, _Undo_type = new WeakMap(), _Undo_max = new WeakMap(), _Undo_keysort = new WeakMap(), _Undo_present = new WeakMap(), _Undo_past = new WeakMap(), _Undo_future = new WeakMap(), _Undo_instances = new WeakSet(), _Undo_prepare = function _Undo_prepare(data, replacer) {
+    return typeof data === "string"
+        ? structuredClone(data)
+        : (__classPrivateFieldGet(this, _Undo_keysort, "f")
+            ? Undo.jsonSort(data, replacer, 1)
+            : JSON.stringify(data, replacer, 1)).split(/^\s*/m);
+}, _Undo_recover = function _Undo_recover(data, reviver) {
+    return typeof data === "string"
+        ? structuredClone(data)
+        : JSON.parse(data.join(""), reviver);
+}, _Undo_hasChanged = function _Undo_hasChanged(data) {
+    return (__classPrivateFieldGet(this, _Undo_past, "f").length === 0 ||
+        __classPrivateFieldGet(this, _Undo_present, "f").length !== data.length ||
+        (typeof data === "string"
+            ? __classPrivateFieldGet(this, _Undo_present, "f") !== data
+            : data.length === 0 ||
+                data.some((v, i) => v !== __classPrivateFieldGet(this, _Undo_present, "f")[i])));
+}, _Undo_getType = function _Undo_getType(data) {
+    return Object.prototype.toString.call(data)[8];
+}, _Undo_modulo = function _Undo_modulo(n, d) {
+    return ((n % d) + d) % d;
+};</code></pre>
