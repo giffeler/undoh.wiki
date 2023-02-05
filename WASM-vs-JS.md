@@ -28,8 +28,8 @@ where rnd generates pseudo-random numbers in the range -10000 to 10000 inclusive
 `}`
 
 
-In all tests, Firefox proved to be the fastest browser, both in terms of executing the function as Javascript and in terms of web assembly code. Chrome was 12% slower on average when running Javascript, and Safari was 26% slower. When executing web assembly code, Firefox was on average 41% slower than Firefox, Safari 21%.
+In all tests, Firefox proved to be the fastest browser, both in terms of executing the function as Javascript and in terms of web assembly code. Chrome was 12% slower on average when running Javascript, and Safari was 26% slower. When executing web assembly code, Chrome was on average 41% slower than Firefox, Safari 21%.
 
-Interesting are the comparisons of the execution speed of pure Javascript to Webassembly. Firefox executes the WASM code 11% faster, and Safari 18% faster. In Chrome, the WASM code is executed 25% slower than the pure Javascript code.
+The comparisons between the execution speed of pure JavaScript and web assembly within the same browser are interesting. Firefox executes the WASM code 11% faster, and Safari 18% faster. In Chrome, the WASM code is executed 25% slower than the pure Javascript code.
 
 Of course, these are all approximate values. I'm not sure if the very short function is generated as inline code and if that makes up for the overhead of calling the WASM function.
