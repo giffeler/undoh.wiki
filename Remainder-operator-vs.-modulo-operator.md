@@ -20,7 +20,7 @@ For this reason, a separate function for the modulo operator was implemented in 
 
 `static #modulo(n: number, d: number): number { return ((n % d) + d) % d; }`
 
-Since the modulo function is used extensively inside the diff function, the Javascript modulo function was replaced by a faster WebAssembly version on January 28. The pseudo code for the modulo function looks like this:
+Since the modulo function is used extensively inside the diff function, the Javascript modulo function was replaced by a [Webassembly](https://github.com/giffeler/undoh/wiki/WASM-vs-JS) version on January 28. The pseudo code for the modulo function looks like this:
 
 `(module
  (func $modulo (param $n i32) (param $d i32) (result i32)
